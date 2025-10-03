@@ -7,7 +7,7 @@ from bitrix_admin import BitrixAdmin
 import config
 
 def main():
-    print("Запуск скрипта скрытия фильтров...")
+    print("Запуск скрипта скрытия фильтров по индексу...")
 
     options = Options()
     # options.add_argument("--headless")  # раскомментируйте для фонового режима
@@ -21,8 +21,10 @@ def main():
         bitrix.wait_for_filters()
 
         rows = bitrix.get_filter_rows()
-        start_index = bitrix.find_start_index(rows)
-        bitrix.hide_filters_after(start_index)
+        print(f"Найдено {len(rows)} фильтров.")
+
+        start_index = config.START_AFTER_INDEX
+        bitrix.hide_filters_after_index(start_index)
 
         input("\nГотово! Нажмите Enter, чтобы закрыть браузер...")
 

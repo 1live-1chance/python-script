@@ -31,25 +31,18 @@ class BitrixAdmin:
     def get_filter_rows(self):
         return self.driver.find_elements(By.CSS_SELECTOR, ".adm-filter tr, .filter-settings tr")
 
-    def find_start_index(self, rows):
-        for i, row in enumerate(rows):
-            try:
-                label = row.find_element(
-                    By.XPATH,
-                    ".//label | .//*[contains(@class, 'adm-filter-title')] | .//*[contains(@class, 'main-ui-control-label')]"
-                ).text.strip()
-                if self.config.START_AFTER_FILTER_NAME in label:
-                    print(f'Найден фильтр "{self.config.START_AFTER_FILTER_NAME}" (строка {i})')
-                    return i
-            except:
-                continue
-        raise ValueError(f'Фильтр "{self.config.START_AFTER_FILTER_NAME}" не найден.')
-
-    def hide_filters_after(self, start_index):
+    def hide_filters_after_index(self, start_index):
         all_rows = self.get_filter_rows()
+        total_rows = len(all_rows)
+
+        if start_index < 0 or start_index >= total_rows:
+            raise ValueError(f"Неверный индекс: {start_index}. Допустимый диапазон: 0–{total_rows - 1}")
+
         rows_to_hide = all_rows[start_index + 1:]
         total = len(rows_to_hide)
-        print(f"Найдено {total} фильтров для скрытия.")
+        print(f"Всего фильтров на странице: {total_rows}")
+        print(f"Индекс начала скрытия: {start_index} (фильтр №{start_index + 1})")
+        print(f"Будет скрыто: {total} фильтров.")
 
         processed = 0
         for row in rows_to_hide:
